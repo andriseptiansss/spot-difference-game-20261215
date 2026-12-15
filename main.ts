@@ -30,7 +30,7 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// The caps the scorer applies, so a local run refuses what it would refuse.
+// The caps the scorer applies, so a local run refuses exactly what it would.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
