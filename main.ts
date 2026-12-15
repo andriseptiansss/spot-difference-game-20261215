@@ -8,13 +8,20 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail early with a plain message if the game folder is missing its
+// entry page, instead of handing in an empty dossier.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html not found next to main.ts, nothing handed in');
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -35,7 +42,9 @@ const caps: DossierCaps = {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log('dossier.json (' + dossier.length + ' bytes) written to ' + out);
+  const shots = readdirSync(join(out, 'screenshots')).length;
+  console.log('dossier.json (' + dossier.length + ' bytes) written to ' + out +
+    ' with ' + shots + ' screenshot(s)');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error('main.ts: no dossier.json written: ' + err.message);
